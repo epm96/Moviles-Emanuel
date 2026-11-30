@@ -508,6 +508,34 @@ html[data-theme="light"] [style*="color:#cbd5e1"]{color:#475569!important}
 html[data-theme="light"] [style*="background:#0b1220"]{background:#fff!important;border-color:#e2e8f0!important}
 html[data-theme="light"] [style*="border-top:1px solid #1e293b"]{border-top-color:#e2e8f0!important}
 </style>
+<style id="enc-css">
+:root{--g1:#3b82f6;--g2:#8b5cf6;--ok:#22c55e;--warn:#f59e0b}
+.glass{background:linear-gradient(160deg,#ffffff10,#ffffff05),#111a2e;border:1px solid #ffffff1c;border-radius:20px;box-shadow:0 18px 40px -26px #000}
+html[data-theme="light"] .glass{background:#fff;border-color:#e2e8f0;box-shadow:0 14px 30px -22px #1e293b66}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{width:auto;padding:7px 13px;border-radius:999px;font-size:13px;background:#1e293b;color:#cbd5e1;border:1px solid #ffffff1a;transition:.2s}
+.chip.on{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border-color:transparent;box-shadow:0 8px 18px -10px var(--g2)}
+html[data-theme="light"] .chip{background:#f1f5f9;color:#334155;border-color:#cbd5e1}
+html[data-theme="light"] .chip.on{color:#fff}
+.enchero{padding:22px;border-radius:22px;margin-bottom:16px;color:#fff;background:radial-gradient(circle at 90% 0,#8b5cf6aa,transparent 55%),linear-gradient(135deg,#1d4ed8,#0f766e);box-shadow:0 24px 50px -28px #1d4ed8}
+.enchero h3{margin:0 0 6px;font-size:24px}.enchero p{margin:0;color:#dbeafe;font-size:14px;max-width:560px}
+.enc{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:16px;margin-bottom:10px;background:#0b122288;border:1px solid #ffffff14;position:relative;overflow:hidden}
+.enc:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--warn)}
+.enc.t:before{background:var(--g1)}.enc.e:before{background:var(--ok)}
+html[data-theme="light"] .enc{background:#f8fafc;border-color:#e2e8f0}
+.eav{flex:none;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2))}
+.einf{flex:1;min-width:0}.einf b{display:block;font-size:16px}
+.emod{font-weight:700;color:#fbbf24;margin:2px 0}html[data-theme="light"] .emod{color:#b45309}
+.einf small{color:#94a3b8;display:block;margin-top:2px}
+.est{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:#f59e0b26;color:#fbbf24}
+.enc.t .est{background:#3b82f626;color:#93c5fd}.enc.e .est{background:#22c55e26;color:#86efac}
+.eact{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.msgb{border-radius:22px;padding:18px;margin:0 0 16px;color:#fff;background:radial-gradient(circle at 100% 0,#8b5cf6aa,transparent 55%),linear-gradient(135deg,#1e3a8a,#0f766e);border:1px solid #ffffff2a;box-shadow:0 24px 50px -28px #1d4ed8}
+.msgb h4{margin:0 0 10px;font-size:18px}
+.msgi{background:#0b122270;border:1px solid #ffffff22;border-radius:14px;padding:11px 13px;margin-top:8px}
+.msgi b{font-size:13px;color:#fde68a}.msgi div{margin-top:3px;white-space:pre-wrap}.msgi small{color:#cbd5e1;display:block;margin-top:4px;font-size:11px}
+.msgl{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #ffffff14}.msgl>div{flex:1}
+</style>
 </head>
 <body>
 <button id="themeBtn" class="gray themeFab" type="button" aria-label="Cambiar entre modo claro y oscuro" title="Modo claro / oscuro" onclick="toggleTheme()"><span id="themeIco">☀️</span></button>
@@ -560,6 +588,7 @@ html[data-theme="light"] [style*="border-top:1px solid #1e293b"]{border-top-colo
 <h2>📱 Móviles Emanuel</h2>
 <button class="nav cliOnly on" id="n-client" onclick="show('client')">🛍️ Tienda</button>
 <button class="nav noCli on" id="n-screens" onclick="show('screens')">📟 Pantallas</button>
+<button class="nav noCli" id="n-encargos" onclick="show('encargos')">🚚 Pantallas por encargo</button>
 <button class="nav noCli" id="n-accinv" onclick="show('accinv')">📦 Inv. micas/covers/cables</button>
 <button class="nav noCli" id="n-report" onclick="show('report')">📝 Reporte diario</button>
 <button class="nav noCli" id="n-history" onclick="show('history')">📅 Historial</button>
@@ -568,6 +597,7 @@ html[data-theme="light"] [style*="border-top:1px solid #1e293b"]{border-top-colo
 <button class="nav noCli tecOnly" id="n-tstats" onclick="show('tstats')">💰 Mis ganancias</button>
 <button class="nav noCli" id="n-profile" onclick="show('profile')">👤 Mi perfil</button>
 <button class="nav adminOnly" id="n-pay" onclick="show('pay')">💵 Pagos técnico</button>
+<button class="nav adminOnly" id="n-caja" onclick="show('caja')">💼 Mi dinero</button>
 <button class="nav noCli" id="n-notes" onclick="show('notes')">🗒️ Notas</button>
 <button class="nav noCli" id="n-proto" onclick="show('proto')">🛠️ Protocolo de reparación</button>
 <button class="nav adminOnly" id="n-acc" onclick="show('acc')">🛍️ Tienda clientes</button>
@@ -680,6 +710,15 @@ html[data-theme="light"] [style*="border-top:1px solid #1e293b"]{border-top-colo
 <div class="stat adminOnly"><span>Valor (costo)</span><b id="s4">0</b></div>
 <div class="stat adminOnly"><span>Valor (venta)</span><b id="s6">0</b></div>
 </div>
+
+<div class="card glass adminOnly">
+<b>📢 Avisos de pantallas por encargo</b>
+<p class="msg">Escribe un mensaje y los clientes lo verán arriba en la sección de pantallas de la tienda (ej. cuándo entran las pantallas por encargo).</p>
+<div class="chips" id="mtipos"></div>
+<textarea id="mtext" maxlength="240" style="min-height:74px;margin:10px 0" placeholder="Ej.: El viernes llegan pantallas de Samsung A12 y Redmi 9. ¡Reserva la tuya!"></textarea>
+<button class="green" onclick="addMsg()">📣 Publicar mensaje</button>
+</div>
+<div class="card glass" id="msgbox"><b>Mensajes publicados</b><div id="msglist" style="margin-top:10px"></div></div>
 
 <div class="card adminOnly">
 <b id="ft">Agregar pantalla</b>
@@ -952,6 +991,50 @@ html[data-theme="light"] [style*="border-top:1px solid #1e293b"]{border-top-colo
 </div>
 </div>
 
+<div id="v-caja" class="hidden">
+<h3>💼 Mi dinero en físico</h3>
+<div class="best" style="margin-bottom:14px"><div class="em">💵</div><div><span>Dinero que me queda</span><b id="cjSaldo">0.00 CUP</b><span id="cjMes"></span></div></div>
+<div class="card">
+<b>Registrar movimiento</b>
+<div class="grid" style="margin-top:10px">
+<select id="cjTipo" onchange="cajaTipo()">
+<option value="gasto">➖ Gasto (descuenta)</option>
+<option value="ingreso">➕ Entró dinero (suma)</option>
+<option value="inversion">📈 Invertí en otro negocio (sale dinero)</option>
+<option value="retorno">💰 Recuperé / gané de una inversión (entra dinero)</option>
+<option value="ajuste">🎯 Tengo ahora exactamente (ajustar)</option>
+</select>
+<select id="cjCat"></select>
+<input id="cjNeg" list="cjNegs" placeholder="Nombre del negocio (ej. Tienda de Juan)" class="hidden">
+<datalist id="cjNegs"></datalist>
+<input id="cjMonto" type="number" min="0" step="0.01" placeholder="Cantidad (CUP)">
+<input id="cjNota" placeholder="Nota (opcional)">
+<input id="cjFecha" type="date">
+</div>
+<div class="row" style="margin-top:10px"><button class="green" onclick="cajaGuardar()">Guardar</button></div>
+<p class="msg" style="margin-top:8px">Para empezar: elige «Tengo ahora exactamente» y escribe cuánto dinero tienes en la mano. Después anota cada gasto y se irá restando solo.</p>
+</div>
+<div class="card">
+<b>🗂️ Categorías de gasto</b>
+<div class="cats" id="cjCats"></div>
+<div class="row" style="margin-top:8px"><input id="cjNewCat" placeholder="Nueva categoría (ej. Comida)" maxlength="30"><button onclick="cajaAddCat()">➕ Agregar</button></div>
+</div>
+<div class="card">
+<b>📈 Mis inversiones en otros negocios</b>
+<p class="msg">Lo que pones en un negocio sale de tu saldo en mano, pero aquí queda anotado como dinero tuyo invertido. Cuando te devuelvan o te den ganancias, anótalo como «Recuperé / gané».</p>
+<div id="cjInv"></div>
+</div>
+<div class="card">
+<b id="cjResT">📊 Gastos del mes por categoría</b>
+<div id="cjRes"></div>
+</div>
+<div class="card">
+<b>🧾 Movimientos</b>
+<div class="row" style="margin:10px 0"><select id="cjFiltro" onchange="renderCaja()"><option value="mes">Este mes</option><option value="todo">Todos</option></select></div>
+<div id="cjList"></div>
+</div>
+</div>
+
 <div id="v-notes" class="hidden">
 <h3>Notas</h3>
 <div class="card">
@@ -1033,6 +1116,26 @@ html[data-theme="light"] [style*="border-top:1px solid #1e293b"]{border-top-colo
 <div class="row" style="margin-top:10px"><button class="red" onclick="runDelete()">Eliminar lo seleccionado</button></div>
 </div>
 </div>
+<div id="v-encargos" class="hidden">
+<div class="enchero"><h3>🚚 Pantallas por encargo</h3><p>Registra las pantallas que hay que buscar en Camagüey. El administrador las marca cuando llegan y cuando se entregan.</p></div>
+<div class="stats" id="encstats"></div>
+<div class="card glass">
+<b>Nuevo encargo</b>
+<div class="grid" style="margin-top:12px">
+<input id="enom" placeholder="👤 Nombre del cliente" maxlength="60">
+<input id="emod" placeholder="📟 Modelo de pantalla" maxlength="60">
+<input id="etel" type="tel" placeholder="📞 Número de teléfono" maxlength="20">
+<button class="green" onclick="addEnc()">➕ Guardar encargo</button>
+</div>
+</div>
+<div class="card glass">
+<div class="row" style="margin-bottom:12px"><input id="eq" placeholder="🔍 Buscar cliente, modelo o teléfono..." oninput="renderEnc()"></div>
+<div class="chips" id="efil"></div>
+<div class="adminOnly" style="margin:12px 0 0"><button class="gray sm" onclick="copyCam()">📋 Copiar lista para Camagüey</button></div>
+<div id="enclist" style="margin-top:14px"></div>
+</div>
+</div>
+
 </main>
 </div>
 
@@ -1085,6 +1188,10 @@ function loadDB(){
 function ensureCfg(){
   if (!db.cfg || typeof db.cfg !== "object" || Array.isArray(db.cfg)) db.cfg = { metaTec: 5000, metaDia: 0, metaMes: 0 };
   if (!Array.isArray(db.accesorios)) db.accesorios = [];
+  if (!Array.isArray(db.cajaMovs)) db.cajaMovs = [];
+  if (!Array.isArray(db.encargos)) db.encargos = [];
+  if (!Array.isArray(db.msgs)) db.msgs = [];
+  if (!Array.isArray(db.cfg.cajaCats)) db.cfg.cajaCats = ["Casa", "Gasolina del motor", "Bella"];
   if (!Array.isArray(db.cfg.cats)) db.cfg.cats = [
     { n: "Mica", i: "🛡️" }, { n: "Cover", i: "📱" }, { n: "Cable", i: "🔌" },
     { n: "Teléfonos de uso", i: "📲" }, { n: "Otro", i: "🛍️" }
@@ -1119,7 +1226,7 @@ function normalizeDB(){
 /* Aplica a "remote" solo lo que ESTE dispositivo cambió respecto a "base" (así no se pisan los cambios de otros). */
 function mergeDiff(base, local, remote){
   var out = clone(remote);
-  ["reports","notes","accesorios","screens","users"].forEach(function(col){
+  ["reports","notes","accesorios","screens","users","cajaMovs","encargos","msgs"].forEach(function(col){
     var k = col === "users" ? "user" : "id";
     var B = {}, L = {};
     (base[col] || []).forEach(function(x){ B[x[k]] = x; });
@@ -1157,7 +1264,7 @@ function rebindMe(){
 function refreshUI(){
   if (!me) return;
   if (!rebindMe()) { alert("Tu usuario ya no existe."); logout(); return; }
-  var cur = ["client","acc","screens","accinv","report","history","stats","tstats","profile","pay","notes","users","backup","visitas"]
+  var cur = ["client","acc","screens","encargos","accinv","report","history","stats","tstats","profile","pay","notes","users","backup","visitas","caja"]
     .filter(function(x){ return !$("v-" + x).classList.contains("hidden"); })[0] || "screens";
   var a = document.activeElement;
   var typing = a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && $("v-" + cur).contains(a);
@@ -1447,13 +1554,14 @@ function logout(){
 
 function show(v){
   if (me && me.role === "cliente") v = "client";
-  if ((v === "users" || v === "backup" || v === "pay" || v === "acc" || v === "stats" || v === "visitas") && !isAdmin()) v = "screens";
+  if ((v === "users" || v === "backup" || v === "pay" || v === "acc" || v === "stats" || v === "visitas" || v === "caja") && !isAdmin()) v = "screens";
   if (v === "tstats" && (!me || me.role !== "tecnico")) v = isAdmin() ? "stats" : "screens";
-  ["client","acc","screens","accinv","report","history","stats","tstats","profile","pay","notes","proto","users","backup","visitas"].forEach(function(x){
+  ["client","acc","screens","encargos","accinv","report","history","stats","tstats","profile","pay","notes","proto","users","backup","visitas","caja"].forEach(function(x){
     $("n-" + x).classList.toggle("on", x === v);
     $("v-" + x).classList.toggle("hidden", x !== v);
   });
-  if (v === "screens") renderScreens();
+  if (v === "screens") { renderScreens(); renderMsgs(); }
+  if (v === "encargos") renderEnc();
   if (v === "accinv") renderAccInv();
   if (v === "users") renderUsers();
   if (v === "report") renderReport();
@@ -1466,6 +1574,7 @@ function show(v){
   if (v === "client") renderClient();
   if (v === "acc") renderAcc();
   if (v === "visitas") renderVisitas();
+  if (v === "caja") renderCaja();
   if (v === "stats") renderStats();
   if (v === "tstats") renderTStats();
   updateTopbar();
@@ -1901,6 +2010,7 @@ function renderClient(){
   if (cliTab === "screens") renderCliScreens(box, q); else renderCliItems(box, cliTab.slice(2), q);
 }
 function renderCliScreens(box, q){
+  if (!q) renderCliMsgs(box);
   var list = db.screens.filter(function(s){ return (!q || (s.marca + " " + s.modelo).toLowerCase().indexOf(q) !== -1) && (!$("cok").checked || s.cant > 0); })
     .sort(function(a, b){ return (a.marca + a.modelo).localeCompare(b.marca + b.modelo); });
   if (!list.length) { box.appendChild(mk("p", "msg", "No hay pantallas que mostrar.")); return; }
@@ -2698,6 +2808,128 @@ function renderPaySummary(){
   });
 }
 
+/* ---------- MI DINERO EN FÍSICO (SOLO ADMIN) ---------- */
+function cajaSigned(m){ return (m.tipo === "gasto" || m.tipo === "inversion") ? -(Number(m.monto) || 0) : (Number(m.monto) || 0); }
+function cajaSaldo(){ return db.cajaMovs.reduce(function(t, m){ return t + cajaSigned(m); }, 0); }
+function cajaTipo(){
+  var t = $("cjTipo").value;
+  $("cjCat").classList.toggle("hidden", t !== "gasto");
+  $("cjNeg").classList.toggle("hidden", t !== "inversion" && t !== "retorno");
+  $("cjMonto").placeholder = t === "ajuste" ? "Cuánto dinero tengo ahora (CUP)" : "Cantidad (CUP)";
+}
+function cajaAddCat(){
+  if (!isAdmin()) return;
+  var n = $("cjNewCat").value.trim();
+  if (!n) return;
+  if (db.cfg.cajaCats.some(function(c){ return c.toLowerCase() === n.toLowerCase(); })) return alert("Esa categoría ya existe.");
+  db.cfg.cajaCats = db.cfg.cajaCats.concat([n]);
+  saveDB(); $("cjNewCat").value = ""; renderCaja();
+}
+function cajaDelCat(n){
+  if (!isAdmin()) return;
+  if (!confirm("¿Quitar la categoría «" + n + "»? Los gastos ya anotados se conservan.")) return;
+  db.cfg.cajaCats = db.cfg.cajaCats.filter(function(c){ return c !== n; });
+  saveDB(); renderCaja();
+}
+function cajaGuardar(){
+  if (!isAdmin()) return;
+  var t = $("cjTipo").value, raw = $("cjMonto").value, v = Number(raw);
+  if (raw === "" || isNaN(v) || v < 0) return alert("Escribe una cantidad válida.");
+  var cat = t === "gasto" ? $("cjCat").value : "";
+  if (t === "gasto" && !cat) return alert("Crea una categoría primero.");
+  if (t === "inversion" || t === "retorno") {
+    cat = $("cjNeg").value.trim();
+    if (!cat) return alert("Escribe el nombre del negocio.");
+  }
+  var monto = v;
+  if (t === "ajuste") {
+    monto = v - cajaSaldo();
+    if (Math.abs(monto) < 0.005) return alert("Ya tienes ese saldo anotado.");
+  }
+  db.cajaMovs.push({ id: String(Date.now()), fecha: $("cjFecha").value || today(), hora: hora(), tipo: t, cat: cat, monto: monto, nota: $("cjNota").value.trim() });
+  saveDB();
+  $("cjMonto").value = ""; $("cjNota").value = ""; $("cjNeg").value = "";
+  renderCaja();
+}
+function cajaBorrar(id){
+  if (!isAdmin() || !confirm("¿Borrar este movimiento? El saldo se recalcula.")) return;
+  db.cajaMovs = db.cajaMovs.filter(function(m){ return m.id !== id; });
+  saveDB(); renderCaja();
+}
+function renderCaja(){
+  if (!isAdmin()) return;
+  var cats = db.cfg.cajaCats, mes = today().slice(0, 7);
+  var s = $("cjCat"), prev = s.value; s.innerHTML = "";
+  cats.forEach(function(c){ var o = document.createElement("option"); o.value = c; o.textContent = c; s.appendChild(o); });
+  if (prev && cats.indexOf(prev) !== -1) s.value = prev;
+  if (!$("cjFecha").value) $("cjFecha").value = today();
+  cajaTipo();
+
+  var saldo = cajaSaldo();
+  var b = $("cjSaldo"); b.textContent = money(saldo) + " CUP"; b.style.color = saldo < 0 ? "#f87171" : "";
+  var gm = db.cajaMovs.filter(function(m){ return m.tipo === "gasto" && m.fecha.slice(0, 7) === mes; }).reduce(function(t, m){ return t + m.monto; }, 0);
+  $("cjMes").textContent = "Gastado este mes: " + money(gm) + " CUP";
+
+  var nb = {};
+  db.cajaMovs.forEach(function(m){
+    if (m.tipo !== "inversion" && m.tipo !== "retorno") return;
+    var o = nb[m.cat] || (nb[m.cat] = { inv: 0, ret: 0 });
+    if (m.tipo === "inversion") o.inv += m.monto; else o.ret += m.monto;
+  });
+  var negs = Object.keys(nb), tInv = 0, tRet = 0;
+  $("cjNegs").innerHTML = negs.map(function(n){ return '<option value="' + _e(n) + '">'; }).join("");
+  var ib = $("cjInv"); ib.innerHTML = "";
+  if (!negs.length) ib.appendChild(mk("p", "msg", "Aún no has anotado inversiones."));
+  negs.forEach(function(n){
+    var o = nb[n], neto = o.ret - o.inv; tInv += o.inv; tRet += o.ret;
+    var d = mk("div", "item"), tx = mk("div", "tx");
+    tx.appendChild(mk("span", "", "🏪 " + n));
+    tx.appendChild(mk("small", "", "Invertido " + money(o.inv) + " · Recuperado " + money(o.ret)));
+    d.appendChild(tx);
+    d.appendChild(mk("b", neto < 0 ? "dn" : "up", (neto < 0 ? "Pendiente de recuperar " : "Ganancia ") + money(Math.abs(neto))));
+    ib.appendChild(d);
+  });
+  if (negs.length) {
+    var tt = mk("p", "msg", "Total invertido: " + money(tInv) + " · Total recuperado: " + money(tRet) + " · Neto: " + money(tRet - tInv) + " CUP");
+    tt.style.marginTop = "8px"; ib.appendChild(tt);
+  }
+  $("cjMes").textContent += " · Invertido en negocios (neto): " + money(tInv - tRet) + " CUP";
+
+  var ch = $("cjCats"); ch.innerHTML = "";
+  cats.forEach(function(c){
+    var chip = mk("span", "chip", c + " ");
+    chip.appendChild(btn("✕", "red", function(){ cajaDelCat(c); }));
+    ch.appendChild(chip);
+  });
+
+  var by = {};
+  db.cajaMovs.forEach(function(m){
+    if (m.tipo !== "gasto" || m.fecha.slice(0, 7) !== mes) return;
+    by[m.cat] = (by[m.cat] || 0) + m.monto;
+  });
+  var rows = Object.keys(by).map(function(k){ return { n: k, v: by[k], t: money(by[k]) + " CUP", s: gm > 0 ? Math.round(by[k] / gm * 100) + "% de lo gastado" : "" }; })
+    .sort(function(a, b2){ return b2.v - a.v; });
+  $("cjRes").innerHTML = rows.length ? rankHTML(rows) : '<p class="msg">Aún no hay gastos este mes.</p>';
+
+  var all = $("cjFiltro").value === "todo";
+  var list = db.cajaMovs.filter(function(m){ return all || m.fecha.slice(0, 7) === mes; })
+    .sort(function(a, b2){ return (b2.fecha + b2.hora).localeCompare(a.fecha + a.hora); });
+  var box = $("cjList"); box.innerHTML = "";
+  if (!list.length) { box.innerHTML = '<p class="msg">No hay movimientos.</p>'; return; }
+  list.forEach(function(m){
+    var d = mk("div", "item"), tx = mk("div", "tx");
+    var et = m.tipo === "gasto" ? "➖ " + (m.cat || "Gasto") : (m.tipo === "ingreso" ? "➕ Entró dinero" :
+      (m.tipo === "inversion" ? "📈 Inversión en " + m.cat : (m.tipo === "retorno" ? "💰 Recuperé de " + m.cat : "🎯 Ajuste de saldo")));
+    tx.appendChild(mk("span", "", et));
+    tx.appendChild(mk("small", "", fechaBonita(m.fecha) + " " + m.hora + (m.nota ? " · " + m.nota : "")));
+    d.appendChild(tx);
+    var sg = cajaSigned(m), amt = mk("b", sg < 0 ? "dn" : "up", (sg < 0 ? "−" : "+") + money(Math.abs(sg)));
+    d.appendChild(amt);
+    d.appendChild(btn("Borrar", "red", function(){ cajaBorrar(m.id); }));
+    box.appendChild(d);
+  });
+}
+
 /* ---------- NOTAS (ADMIN) ---------- */
 function renderNotes(){
   var box = $("nlist"); box.innerHTML = "";
@@ -3387,6 +3619,79 @@ function statsExtraT(){
   renderStats = function(){ rs0(); try { statsExtra(); } catch(e) { console.error(e); } countUp(document.getElementById("stkpi")); };
   renderTStats = function(){ rt0(); try { statsExtraT(); } catch(e) { console.error(e); } countUp(document.getElementById("tkpi")); };
 })();
+</script>
+<script>
+var MTIPOS=["🚚 En camino","✅ Ya llegaron","⏳ Próximamente","📣 Aviso"], mTipo=0, eFil="all";
+var EST={p:"⏳ Por buscar",t:"✅ Traída",e:"📦 Entregada"};
+function renderMsgs(){
+  var c=$("mtipos"); if(c){c.innerHTML="";MTIPOS.forEach(function(t,i){var b=mk("button","chip"+(i===mTipo?" on":""),t);b.onclick=function(){mTipo=i;renderMsgs();};c.appendChild(b);});}
+  var box=$("msglist"); box.innerHTML="";
+  var l=db.msgs.slice().reverse();
+  if(!l.length){box.appendChild(mk("p","msg","Todavía no hay mensajes."));return;}
+  l.forEach(function(m){
+    var d=mk("div","msgl"),x=mk("div");x.appendChild(mk("b","",m.tipo));x.appendChild(mk("div","",m.texto));x.appendChild(mk("small","msg",fechaBonita(m.fecha)+" "+m.hora));d.appendChild(x);
+    if(isAdmin())d.appendChild(btn("Borrar","red",function(){if(!confirm("¿Borrar este mensaje?"))return;db.msgs=db.msgs.filter(function(y){return y.id!==m.id;});saveDB();renderMsgs();}));
+    box.appendChild(d);
+  });
+}
+function addMsg(){
+  if(!isAdmin())return; var t=$("mtext").value.trim(); if(!t){toast("Escribe el mensaje");return;}
+  db.msgs.push({id:String(Date.now()),tipo:MTIPOS[mTipo],texto:t,fecha:today(),hora:hora(),user:me.user});
+  $("mtext").value="";saveDB();renderMsgs();toast("📣 Mensaje publicado para los clientes");
+}
+function renderCliMsgs(box){
+  var l=db.msgs.slice().reverse().slice(0,4);
+  if(!l.length&&!db.cfg.tel)return;
+  var b=mk("div","msgb");b.appendChild(mk("h4","","🚚 Pantallas por encargo"));
+  if(!l.length)b.appendChild(mk("div","","¿No encuentras tu modelo? Lo buscamos por ti.")); 
+  l.forEach(function(m){var i=mk("div","msgi");i.appendChild(mk("b","",m.tipo));i.appendChild(mk("div","",m.texto));i.appendChild(mk("small","",fechaBonita(m.fecha)));b.appendChild(i);});
+  var w=waLink("Hola, quiero encargar una pantalla. Modelo: ");
+  if(w){var a=mk("div","btns");a.style.marginTop="12px";a.appendChild(cta(w,"💬 Encargar mi pantalla","wa"));b.appendChild(a);}
+  box.appendChild(b);
+}
+function encTel(t){var d=String(t||"").replace(/\D/g,"");return d.length===8?"53"+d:d;}
+function addEnc(){
+  if(!me||me.role==="cliente")return;
+  var n=$("enom").value.trim(),m=$("emod").value.trim(),t=$("etel").value.trim();
+  if(!n||!m||!t){toast("Completa nombre, modelo y teléfono");return;}
+  db.encargos.push({id:String(Date.now()),nombre:n,modelo:m,tel:t,est:"p",fecha:today(),hora:hora(),user:me.user});
+  ["enom","emod","etel"].forEach(function(i){$(i).value="";});
+  saveDB();renderEnc();toast("🚚 Encargo guardado");
+}
+function setEst(id,e){var x=db.encargos.filter(function(y){return y.id===id;})[0];if(!x||!isAdmin())return;x.est=e;saveDB();renderEnc();}
+function copyCam(){
+  var by={};db.encargos.filter(function(e){return e.est==="p";}).forEach(function(e){by[e.modelo]=(by[e.modelo]||0)+1;});
+  var k=Object.keys(by);if(!k.length){toast("No hay pantallas por buscar");return;}
+  var txt="Pantallas a buscar en Camagüey:\n"+k.map(function(m){return "• "+m+(by[m]>1?" x"+by[m]:"");}).join("\n");
+  if(navigator.clipboard)navigator.clipboard.writeText(txt).then(function(){toast("📋 Lista copiada");},function(){prompt("Copia la lista:",txt);});else prompt("Copia la lista:",txt);
+}
+function renderEnc(){
+  var L=db.encargos,cnt={p:0,t:0,e:0};L.forEach(function(e){cnt[e.est]++;});
+  var st=$("encstats");st.innerHTML="";
+  [["Por buscar",cnt.p],["Traídas",cnt.t],["Entregadas",cnt.e]].forEach(function(a){var s=mk("div","stat");s.appendChild(mk("span","",a[0]));s.appendChild(mk("b","",String(a[1])));st.appendChild(s);});
+  var f=$("efil");f.innerHTML="";
+  [["all","Todos"],["p","⏳ Por buscar"],["t","✅ Traídas"],["e","📦 Entregadas"]].forEach(function(a){var b=mk("button","chip"+(eFil===a[0]?" on":""),a[1]);b.onclick=function(){eFil=a[0];renderEnc();};f.appendChild(b);});
+  var q=$("eq").value.trim().toLowerCase(),box=$("enclist");box.innerHTML="";
+  var l=L.filter(function(e){return(eFil==="all"||e.est===eFil)&&(!q||(e.nombre+" "+e.modelo+" "+e.tel).toLowerCase().indexOf(q)!==-1);}).reverse();
+  if(!l.length){box.appendChild(mk("p","msg","No hay encargos que mostrar."));return;}
+  l.forEach(function(e){
+    var c=mk("div","enc "+e.est);c.appendChild(mk("div","eav",(e.nombre[0]||"?").toUpperCase()));
+    var i=mk("div","einf");i.appendChild(mk("b","",e.nombre));i.appendChild(mk("div","emod","📟 "+e.modelo));
+    i.appendChild(mk("span","est",EST[e.est]));
+    i.appendChild(mk("small","","📞 "+e.tel+" · "+fechaBonita(e.fecha)+" · "+(e.user||"")));
+    var a=mk("div","eact");
+    a.appendChild(cta("tel:"+e.tel.replace(/[^\d+]/g,""),"📞 Llamar","ghost sm"));
+    var w="https://wa.me/"+encTel(e.tel)+"?text="+encodeURIComponent("Hola "+e.nombre+", te escribimos de Móviles Emanuel. Tu pantalla "+e.modelo+(e.est==="t"?" ya llegó. ¡Puedes pasar a recogerla!":" está por encargo."));
+    a.appendChild(cta(w,"💬 WhatsApp","wa sm"));
+    if(isAdmin()){
+      if(e.est!=="p")a.appendChild(btn("⏳ Por buscar","gray",function(){setEst(e.id,"p");}));
+      if(e.est!=="t")a.appendChild(btn("✅ Ya la traje","green",function(){setEst(e.id,"t");}));
+      if(e.est!=="e")a.appendChild(btn("📦 Entregada","",function(){setEst(e.id,"e");}));
+    }
+    if(isAdmin()||(me&&e.user===me.user&&e.est==="p"))a.appendChild(btn("Borrar","red",function(){if(!confirm("¿Borrar este encargo?"))return;db.encargos=db.encargos.filter(function(y){return y.id!==e.id;});saveDB();renderEnc();}));
+    i.appendChild(a);c.appendChild(i);box.appendChild(c);
+  });
+}
 </script>
 </body>
 </html>
