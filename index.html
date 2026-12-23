@@ -3957,10 +3957,17 @@ function chatTopics(){
   saveDB();
 }
 function chatTopic(dest){ return db.cfg.ntfy ? (db.cfg.ntfy + "-" + String(dest).replace(/[^a-z0-9_-]/gi, "")).slice(0, 64) : ""; }
+/* Se envía igual que un enlace abierto en el navegador; devuelve "" si salió bien, o el motivo del fallo */
 function chatPush(dest, texto){
-  var topic = chatTopic(dest); if (!topic) return Promise.resolve(false);
-  return fetch("https://ntfy.sh/", { method: "POST", body: JSON.stringify({ topic: topic, title: "Móviles Emanuel", message: texto, priority: 4, tags: ["speech_balloon"] }) })
-    .then(function(r){ return r.ok; }).catch(function(){ return false; });
+  var topic = chatTopic(dest); if (!topic) return Promise.resolve("no hay canal");
+  var url = "https://ntfy.sh/" + topic + "/publish?message=" + encodeURIComponent(texto) +
+    "&title=" + encodeURIComponent("Móviles Emanuel") + "&priority=4&tags=speech_balloon";
+  return fetch(url, { cache: "no-store" })
+    .then(function(r){ return r.ok ? "" : "error " + r.status; })
+    .catch(function(){
+      /* algunos APK no dejan leer la respuesta: se envía sin leerla */
+      return fetch(url, { mode: "no-cors", cache: "no-store" }).then(function(){ return ""; }).catch(function(){ return "sin conexión con ntfy.sh"; });
+    });
 }
 function chatCopiar(t){
   var manual = function(){ prompt("Copia el canal:", t); };
@@ -3979,7 +3986,7 @@ function chatNotifUI(){
     box.appendChild(mk("div", "chcode", t));
     box.appendChild(btn("📋 Copiar", "gray", function(){ chatCopiar(t); }));
     box.appendChild(btn("🔔 Probar aviso", "green", function(){
-      chatPush(dest, "Prueba de aviso: funciona ✅").then(function(ok){ toast(ok ? "Aviso enviado" : "No se pudo enviar. Revisa los datos."); });
+      chatPush(dest, "Prueba de aviso: funciona ✅").then(function(mal){ toast(mal ? "No se pudo enviar (" + mal + ")" : "Aviso enviado. ¿Te sonó?"); });
     }));
   };
   canal("Tu canal (para este teléfono):", mio);
