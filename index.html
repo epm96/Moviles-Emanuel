@@ -4004,8 +4004,12 @@ function chatPush(dest, texto){
   return fetch(url, { cache: "no-store" })
     .then(function(r){ return r.ok ? "" : "error " + r.status; })
     .catch(function(){
-      /* algunos APK no dejan leer la respuesta: se envía sin leerla */
-      return fetch(url, { mode: "no-cors", cache: "no-store" }).then(function(){ return "?"; }).catch(function(){ return "sin conexión con ntfy.sh"; });
+      /* si el APK bloquea el envío normal: abrir el enlace en un marco oculto, como en el navegador */
+      var fr = document.createElement("iframe");
+      fr.style.display = "none"; fr.src = url;
+      document.body.appendChild(fr);
+      setTimeout(function(){ if (fr.parentNode) fr.parentNode.removeChild(fr); }, 20000);
+      return "?";
     });
 }
 function chatCopiar(t){
