@@ -599,6 +599,23 @@ html[data-theme="light"] .ofprice{color:#b91c1c}
  #csec{padding-bottom:70px}
 }
 </style>
+<style id="sop-css">
+.dotp,.pres::before{display:inline-block;width:11px;height:11px;border-radius:50%;background:#94a3b8;flex:none}
+.pres::before{content:""}
+.pres{display:flex;align-items:center;gap:8px;font-weight:700;color:#94a3b8;font-size:14px;margin:2px 0}
+.pres.on{color:#22c55e}.pres.on::before{background:#22c55e;box-shadow:0 0 8px #22c55e}
+#cfab{position:fixed;right:18px;bottom:78px;z-index:41;width:auto;border-radius:999px;padding:12px 18px;display:flex;align-items:center;gap:8px}
+#cfabdot.on{background:#4ade80;box-shadow:0 0 0 3px #ffffff55,0 0 10px #4ade80}
+#cwin{position:fixed;inset:0;z-index:88;background:#020617cc;display:flex;align-items:flex-end;justify-content:center}
+.cwbox{width:100%;max-width:440px;max-height:94vh;overflow-y:auto;background:#111a2e;border-radius:24px 24px 0 0;padding:16px;display:flex;flex-direction:column;gap:8px}
+.sopmsgs{height:38vh;min-height:160px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px 10px}
+html[data-theme="light"] .cwbox{background:#fff}
+.soprow{cursor:pointer}
+</style>
+<style id="nube-css">
+.netst::before,.peerst::before{width:24px;height:18px;border-radius:0;box-shadow:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19.4 10A7.5 7.5 0 0 0 5.4 8 6 6 0 0 0 6 20h13a5 5 0 0 0 .4-10z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19.4 10A7.5 7.5 0 0 0 5.4 8 6 6 0 0 0 6 20h13a5 5 0 0 0 .4-10z'/%3E%3C/svg%3E") center/contain no-repeat;filter:none}
+.netst{font-size:13px}
+</style>
 </head>
 <body>
 <button id="themeBtn" class="gray themeFab" type="button" aria-label="Cambiar entre modo claro y oscuro" title="Modo claro / oscuro" onclick="toggleTheme()"><span id="themeIco">☀️</span></button>
@@ -644,7 +661,7 @@ html[data-theme="light"] .ofprice{color:#b91c1c}
 </section>
 
 <div id="zoom" class="hidden" onclick="this.classList.add('hidden')"><img id="zoomimg" alt=""></div>
-<div id="topbar" class="hidden"><div id="tfill"></div><div class="netst">Sin conexión</div><div id="ttxt"></div></div>
+<div id="topbar" class="hidden"><div id="tfill"></div><div class="netst">Sin nube</div><div id="ttxt"></div></div>
 
 <div id="app" class="hidden">
 <aside>
@@ -652,6 +669,7 @@ html[data-theme="light"] .ofprice{color:#b91c1c}
 <button class="nav cliOnly on" id="n-client" onclick="show('client')">🛍️ Tienda</button>
 <button class="nav noCli on" id="n-screens" onclick="show('screens')">📟 Pantallas</button>
 <button class="nav noCli" id="n-chat" onclick="show('chat')">💬 Chat <span class="badge hidden" id="chbadge"></span></button>
+<button class="nav noCli" id="n-soporte" onclick="show('soporte')">🎧 Clientes <span class="badge hidden" id="sopbadge"></span></button>
 <button class="nav noCli" id="n-encargos" onclick="show('encargos')">🚚 Pantallas por encargo</button>
 <button class="nav noCli" id="n-accinv" onclick="show('accinv')">📦 Inv. micas/covers/cables</button>
 <button class="nav noCli" id="n-report" onclick="show('report')">📝 Reporte diario</button>
@@ -673,7 +691,7 @@ html[data-theme="light"] .ofprice{color:#b91c1c}
 
 <main>
 <div id="v-client" class="hidden">
-<div class="ctop cliOnly"><b>📱 Móviles Emanuel</b><span class="netst">Sin conexión</span><button type="button" class="gray cuser" onclick="abrirLogin()" title="Entrar (administrador o técnico)" aria-label="Entrar como administrador o técnico">👤</button></div>
+<div class="ctop cliOnly"><b>📱 Móviles Emanuel</b><span class="netst">Sin nube</span><button type="button" class="gray cuser" onclick="abrirLogin()" title="Entrar (administrador o técnico)" aria-label="Entrar como administrador o técnico">👤</button></div>
 <button class="gray sm adminOnly" onclick="show('acc')">← Volver a administrar</button>
 <div class="hero">
 <div class="hwel" id="hwel"></div>
@@ -1198,6 +1216,16 @@ html[data-theme="light"] .ofprice{color:#b91c1c}
 <div class="card" id="chnotif"></div>
 </div>
 
+<div id="v-soporte" class="hidden">
+<h3>🎧 Soporte a clientes</h3>
+<div class="card" id="soplist"></div>
+<div class="card chbox hidden" id="sopconv">
+<div class="row" style="margin-bottom:8px"><button type="button" class="gray sm" onclick="sopVolver()">← Volver</button><b id="sopname"></b><button type="button" class="red sm adminOnly" onclick="sopBorrar()">Borrar chat</button></div>
+<div class="sopmsgs" id="sopmsgs"></div>
+<div class="chsend"><input id="sopin" maxlength="500" placeholder="Responde al cliente..." autocomplete="off"><button type="button" onclick="sopResponder()">Enviar ➤</button></div>
+</div>
+</div>
+
 <div id="v-encargos" class="hidden">
 <div class="enchero"><h3>🚚 Pantallas por encargo</h3><p>Registra las pantallas que hay que buscar en Camagüey. El administrador las marca cuando llegan y cuando se entregan.</p></div>
 <div class="stats" id="encstats"></div>
@@ -1221,6 +1249,16 @@ html[data-theme="light"] .ofprice{color:#b91c1c}
 </main>
 </div>
 <button type="button" id="chfab" class="hidden" onclick="show('chat')" aria-label="Abrir chat">💬<span class="badge hidden" id="chfabn"></span></button>
+<button type="button" id="cfab" class="hidden" onclick="sopAbrir()"><span class="dotp" id="cfabdot"></span> Soporte <span class="badge hidden" id="cfabn"></span></button>
+<div id="cwin" class="hidden"><div class="cwbox">
+<div class="row" style="align-items:center"><b style="font-size:18px">🎧 Soporte al cliente</b><button type="button" class="gray sm" style="flex:0;min-width:40px" onclick="sopCerrar()" aria-label="Cerrar">✕</button></div>
+<div id="cwpres"></div>
+<div class="msg">No envíes contraseñas, códigos ni datos privados.</div>
+<div class="sopmsgs" id="cwmsgs"></div>
+<input id="cwnom" maxlength="40" placeholder="👤 Tu nombre">
+<div class="chsend"><input id="cwin_t" maxlength="500" placeholder="Escribe tu duda..." autocomplete="off"><button type="button" id="cwbtn" onclick="sopPreguntar()">Enviar ➤</button></div>
+<a id="cwwa" class="cta wa hidden" target="_blank" rel="noopener" style="text-align:center">💬 Escribir por WhatsApp</a>
+</div></div>
 <div id="chpop" class="hidden" role="status" onclick="chatPopOpen()"></div>
 
 <script id="seed" type="application/json">null</script>
@@ -1349,7 +1387,7 @@ function rebindMe(){
 function refreshUI(){
   if (!me) return;
   if (!rebindMe()) { alert("Tu usuario ya no existe."); logout(); return; }
-  var cur = ["client","chat","acc","screens","encargos","accinv","report","history","stats","tstats","profile","pay","notes","proto","users","backup","visitas","caja"]
+  var cur = ["client","chat","soporte","acc","screens","encargos","accinv","report","history","stats","tstats","profile","pay","notes","proto","users","backup","visitas","caja"]
     .filter(function(x){ return !$("v-" + x).classList.contains("hidden"); })[0] || "screens";
   var a = document.activeElement;
   var typing = a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && $("v-" + cur).contains(a);
@@ -1655,12 +1693,13 @@ function show(v){
   if (me && me.role === "cliente") v = "client";
   if ((v === "users" || v === "backup" || v === "pay" || v === "acc" || v === "stats" || v === "visitas" || v === "caja") && !isAdmin()) v = "screens";
   if (v === "tstats" && (!me || me.role !== "tecnico")) v = isAdmin() ? "stats" : "screens";
-  ["client","chat","acc","screens","encargos","accinv","report","history","stats","tstats","profile","pay","notes","proto","users","backup","visitas","caja"].forEach(function(x){
+  ["client","chat","soporte","acc","screens","encargos","accinv","report","history","stats","tstats","profile","pay","notes","proto","users","backup","visitas","caja"].forEach(function(x){
     $("n-" + x).classList.toggle("on", x === v);
     $("v-" + x).classList.toggle("hidden", x !== v);
   });
   if (v === "screens") { renderScreens(); renderMsgs(); }
   if (v === "chat") chatRender(); else chatFab();
+  sopSync();
   if (v === "encargos") renderEnc();
   if (v === "accinv") renderAccInv();
   if (v === "users") renderUsers();
@@ -3872,7 +3911,7 @@ function chatSonido(){
   });
   try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch(e) {}
 }
-function chatPopOpen(){ CH.peer = CH.pop; $("chpop").classList.add("hidden"); show("chat"); }
+function chatPopOpen(){ $("chpop").classList.add("hidden"); if (CH.pop === "*sop") { show("soporte"); return; } CH.peer = CH.pop; show("chat"); }
 function chatFab(){
   var n = 0;
   chatPeers().forEach(function(p){ n += chatUnread(p).length; });
@@ -3966,7 +4005,7 @@ function chatPush(dest, texto){
     .then(function(r){ return r.ok ? "" : "error " + r.status; })
     .catch(function(){
       /* algunos APK no dejan leer la respuesta: se envía sin leerla */
-      return fetch(url, { mode: "no-cors", cache: "no-store" }).then(function(){ return ""; }).catch(function(){ return "sin conexión con ntfy.sh"; });
+      return fetch(url, { mode: "no-cors", cache: "no-store" }).then(function(){ return "?"; }).catch(function(){ return "sin conexión con ntfy.sh"; });
     });
 }
 function chatCopiar(t){
@@ -3986,7 +4025,7 @@ function chatNotifUI(){
     box.appendChild(mk("div", "chcode", t));
     box.appendChild(btn("📋 Copiar", "gray", function(){ chatCopiar(t); }));
     box.appendChild(btn("🔔 Probar aviso", "green", function(){
-      chatPush(dest, "Prueba de aviso: funciona ✅").then(function(mal){ toast(mal ? "No se pudo enviar (" + mal + ")" : "Aviso enviado. ¿Te sonó?"); });
+      chatPush(dest, "Prueba de aviso: funciona ✅").then(function(mal){ toast(mal === "?" ? "Enviado sin confirmar: mira en ntfy si llegó" : (mal ? "No se pudo enviar (" + mal + ")" : "ntfy recibió el aviso. ¿Te sonó?")); });
     }));
   };
   canal("Tu canal (para este teléfono):", mio);
@@ -3996,19 +4035,33 @@ function chatNotifUI(){
 /* ---------- ESTADO: VERDE = CONECTADO, ROJO = SIN CONEXIÓN ---------- */
 var NET = false;
 function netPintar(on){
-  var antes = NET; NET = on && navigator.onLine !== false;
+  var antes = NET; NET = on;
   Array.prototype.forEach.call(document.querySelectorAll(".netst"), function(e){
-    e.classList.toggle("on", NET); e.textContent = NET ? "Conectado" : "Sin conexión";
+    e.classList.toggle("on", NET); e.textContent = NET ? "Nube conectada" : "Sin nube";
   });
   if (NET && !antes) chatLatido();
   chatEstado();
 }
 /* Cada teléfono del equipo avisa que sigue conectado cada 25 segundos */
 function chatLatido(vivo){
-  if (!chatStaff() || !cloudDB || !NET) return;
+  if (!chatStaff() || !cloudDB) return;
+  var cerrar = vivo === false || document.hidden;
+  if (!cerrar && CH.latiendo && Date.now() - CH.latiendo < 60000) return;
+  CH.latiendo = cerrar ? 0 : Date.now();
   var o = { vivo: {} };
-  o.vivo[chatSide()] = (vivo === false || document.hidden) ? 0 : Date.now();
-  chatPeers().forEach(function(p){ chatDoc(p).set(o, { merge: true }).catch(function(){}); });
+  o.vivo[chatSide()] = cerrar ? 0 : Date.now();
+  chatPeers().forEach(function(p){
+    chatDoc(p).set(o, { merge: true }).then(function(){ CH.latiendo = 0; netPintar(true); }).catch(function(){ CH.latiendo = 0; });
+  });
+}
+/* Pregunta al servidor (un documento mínimo) si de verdad hay conexión */
+var netMirando = false;
+function netMirar(){
+  if (!cloudDB || netMirando || document.hidden) return;
+  netMirando = true;
+  var listo = false, fin = function(ok){ if (listo) return; listo = true; netMirando = false; netPintar(ok); };
+  setTimeout(function(){ fin(false); }, 15000);
+  cloudDB.collection("moviles").doc("ping").get({ source: "server" }).then(function(){ fin(true); }, function(){ fin(false); });
 }
 function chatVio(p, vivo){
   var v = Number(vivo && vivo[chatSide() === "admin" ? "tec" : "admin"]) || 0, a = CH.vivo[p];
@@ -4021,10 +4074,14 @@ function chatEstado(){
   if (!CH.peer || !chatStaff()) return;
   var on = NET && !!a && Date.now() - a.t < 60000;
   e.classList.toggle("on", on);
-  e.textContent = chatName(CH.peer) + (on ? " está conectado" : (NET ? " no está conectado" : ": sin conexión para saberlo"));
+  e.textContent = chatName(CH.peer) + (on ? " está conectado a la nube" : (NET ? " no está conectado" : ": sin nube para saberlo"));
 }
-if (cloudDoc) cloudDoc.onSnapshot({ includeMetadataChanges: true }, function(s){ netPintar(!s.metadata.fromCache); }, function(){ netPintar(false); });
-window.addEventListener("offline", function(){ netPintar(false); });
+if (cloudDoc) cloudDoc.onSnapshot({ includeMetadataChanges: true }, function(s){ if (s.metadata.fromCache) netMirar(); else netPintar(true); }, function(){ netMirar(); });
+window.addEventListener("online", netMirar);
+window.addEventListener("offline", netMirar);
+document.addEventListener("visibilitychange", netMirar);
+setInterval(netMirar, 25000);
+netMirar();
 setInterval(function(){ chatLatido(); }, 25000);
 setInterval(chatEstado, 5000);
 document.addEventListener("visibilitychange", function(){ chatLatido(); });
@@ -4104,6 +4161,202 @@ function abrirPedido(nombre){
   document.body.appendChild(ov);
 }
 function cerrarPedido(){ var o = $("pedov"); if (o) o.parentNode.removeChild(o); }
+
+/* ---------- SOPORTE: CLIENTES ↔ ADMIN / TÉCNICO ---------- */
+var SP = { modo: "", subs: [], conv: null, convId: "", idx: {}, msgs: [], vivo: {}, latido: 0, aviso: 0 };
+function sopCid(){
+  var c = avLs("sop_cid");
+  if (!c) { c = SP.cid || Date.now().toString(36) + Math.random().toString(36).slice(2, 10); avLs("sop_cid", c); }
+  SP.cid = c; return c;
+}
+function sopDoc(n){ return cloudDB.collection("moviles").doc(n); }
+function sopChatDoc(cid){ return sopDoc("sop_" + encodeURIComponent(cid)); }
+function sopModo(){
+  if (!cloudDB || !me || document.hidden) return "";
+  return me.role === "cliente" ? "cli" : "staff";
+}
+function sopSync(){
+  var m = sopModo();
+  if (m !== SP.modo) {
+    var antes = SP.modo; SP.modo = m;
+    SP.subs.forEach(function(u){ u(); }); SP.subs = [];
+    sopDejarConv(); SP.vivo = {};
+    if (antes === "staff") sopPresencia(false);
+    if (m === "cli") {
+      SP.subs.push(sopDoc("sop_presencia").onSnapshot(function(s){ sopVivos(s.exists ? s.data() : {}); }, function(){}));
+      if (avLs("sop_usado")) sopSeguir(sopCid());
+    }
+    if (m === "staff") {
+      SP.subs.push(sopDoc("sop_index").onSnapshot(function(s){ SP.idx = (s.exists && s.data().c) || {}; sopIndice(); }, function(){}));
+      SP.latido = 0;
+    }
+  }
+  if (m === "staff" && Date.now() - SP.latido > 24000) sopPresencia(true);
+  if (m !== "cli") $("cwin").classList.add("hidden");
+  $("cfab").classList.toggle("hidden", !me || me.role !== "cliente" || !$("cwin").classList.contains("hidden"));
+  if (!me || me.role === "cliente") $("sopbadge").classList.add("hidden");
+  sopPintarPresencia();
+}
+function sopPresencia(activo){
+  if (!cloudDB || (activo && !chatStaff())) return;
+  var lado = activo ? chatSide() : SP.lado;
+  if (!lado) return;
+  SP.lado = lado; SP.latido = activo ? Date.now() : 0;
+  var o = {}; o[lado] = activo ? Date.now() : 0;
+  sopDoc("sop_presencia").set(o, { merge: true }).catch(function(){});
+}
+function sopVivos(d){
+  ["admin","tec"].forEach(function(k){
+    var v = Number(d[k]) || 0, a = SP.vivo[k];
+    if (!a) SP.vivo[k] = { v: v, t: Math.abs(Date.now() - v) < 90000 ? Date.now() : 0 };
+    else if (a.v !== v) SP.vivo[k] = { v: v, t: v ? Date.now() : 0 };
+  });
+  sopPintarPresencia();
+}
+function sopActivo(k){ var a = SP.vivo[k]; return !!a && NET && Date.now() - a.t < 60000; }
+function sopPintarPresencia(){
+  var box = $("cwpres"); box.innerHTML = "";
+  [["admin","Administrador"],["tec","Técnico"]].forEach(function(x){
+    var on = sopActivo(x[0]);
+    box.appendChild(mk("div", "pres" + (on ? " on" : ""), x[1] + (on ? " · activo ahora" : " · no está activo")));
+  });
+  $("cfabdot").classList.toggle("on", sopActivo("admin") || sopActivo("tec"));
+  var w = waLink("Hola, tengo una duda."), sin = !cloudDB || !NET;
+  $("cwwa").classList.toggle("hidden", !w); if (w) $("cwwa").href = w;
+  $("cwbtn").disabled = sin;
+  if (sin) box.appendChild(mk("div", "msg", "Sin conexión con el chat: prueba con VPN o escríbenos por WhatsApp."));
+}
+/* conversación abierta (la del cliente, o la que el equipo está leyendo) */
+function sopSeguir(cid){
+  sopDejarConv(); SP.convId = cid;
+  SP.conv = sopChatDoc(cid).onSnapshot({ includeMetadataChanges: true }, function(s){
+    var d = s.exists ? s.data() : {};
+    SP.msgs = Array.isArray(d.msgs) ? d.msgs : [];
+    SP.pend = s.metadata.hasPendingWrites;
+    sopPintar();
+  }, function(){});
+}
+function sopDejarConv(){ if (SP.conv) SP.conv(); SP.conv = null; SP.convId = ""; SP.msgs = []; }
+function sopBurbujas(box, mio){
+  box.innerHTML = "";
+  if (!SP.msgs.length) box.appendChild(mk("p", "msg", mio === "cli" ? "Cuéntanos tu duda y te respondemos." : "Sin mensajes."));
+  SP.msgs.forEach(function(m){
+    var mine = mio === "cli" ? m.de === "cli" : m.de !== "cli";
+    var b = mk("div", "bub" + (mine ? " mine" : ""), m.t);
+    var quien = m.de === "admin" ? "Administrador · " : (m.de === "tec" ? "Técnico · " : "");
+    b.appendChild(mk("small", "", quien + (m.f === today() ? "" : m.f.slice(8) + "/" + m.f.slice(5, 7) + " ") + m.h));
+    box.appendChild(b);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+function sopPintar(){
+  if (SP.modo === "cli") {
+    var ult = 0; SP.msgs.forEach(function(m){ if (m.de !== "cli") ult = m.ts; });
+    var abierto = !$("cwin").classList.contains("hidden");
+    if (abierto) { sopBurbujas($("cwmsgs"), "cli"); avLs("sop_leido", String(ult)); }
+    var n = SP.msgs.filter(function(m){ return m.de !== "cli" && m.ts > Number(avLs("sop_leido") || 0); }).length;
+    $("cfabn").textContent = n; $("cfabn").classList.toggle("hidden", !n);
+    if (n && ult > SP.aviso) { SP.aviso = ult; chatSonido(); toast("🎧 Soporte te respondió"); }
+  } else if (SP.modo === "staff" && !$("v-soporte").classList.contains("hidden")) sopBurbujas($("sopmsgs"), "staff");
+}
+function sopMsg(cid, de, texto, nombre){
+  var F = firebase.firestore.FieldValue, ts = Date.now(), c = {};
+  var msg = { id: ts + "-" + Math.random().toString(36).slice(2, 6), de: de, t: texto, f: today(), h: hora(), ts: ts };
+  c[cid] = { ts: ts, t: texto.slice(0, 60), de: de };
+  if (nombre) c[cid].n = nombre;
+  if (de !== "cli") c[cid].visto = ts;
+  return sopChatDoc(cid).set({ msgs: F.arrayUnion(msg) }, { merge: true }).then(function(){
+    return sopDoc("sop_index").set({ c: c }, { merge: true });
+  });
+}
+/* --- lado del cliente --- */
+function sopAbrir(){
+  $("cwin").classList.remove("hidden"); $("cfab").classList.add("hidden");
+  $("cwnom").value = avLs("sop_nombre") || "";
+  $("cwnom").classList.toggle("hidden", !!avLs("sop_nombre"));
+  sopSync();
+  if (SP.modo === "cli" && avLs("sop_usado") && !SP.conv) sopSeguir(sopCid());
+  if (SP.msgs.length) sopPintar(); else sopBurbujas($("cwmsgs"), "cli");
+}
+function sopCerrar(){ $("cwin").classList.add("hidden"); sopSync(); }
+function sopPreguntar(){
+  var t = $("cwin_t").value.trim(), nom = $("cwnom").value.trim() || avLs("sop_nombre") || "";
+  if (!nom) { toast("Escribe tu nombre"); return; }
+  if (!t || !cloudDB || !NET) return;
+  avLs("sop_nombre", nom); $("cwnom").classList.add("hidden");
+  var cid = sopCid(); avLs("sop_usado", "1");
+  if (SP.convId !== cid) sopSeguir(cid);
+  $("cwin_t").value = "";
+  sopMsg(cid, "cli", t, nom).then(function(){
+    if (Date.now() - Number(avLs("sop_push") || 0) < 60000) return;
+    avLs("sop_push", String(Date.now()));
+    var dest = ["admin"].concat(db.users.filter(function(u){ return u.role === "tecnico"; }).map(function(u){ return u.user; }));
+    dest.forEach(function(d){ chatPush(d, "Un cliente escribió a soporte. Abre la app para responder."); });
+  }).catch(function(){ if (!$("cwin_t").value) $("cwin_t").value = t; toast("No se pudo enviar el mensaje"); });
+}
+/* --- lado del equipo --- */
+function sopNuevo(e){ return e.de === "cli" && e.ts > (Number(e.visto) || 0); }
+function sopIndice(){
+  if (SP.modo !== "staff") return;
+  var ids = Object.keys(SP.idx).filter(function(k){ return SP.idx[k] && SP.idx[k].ts; }).sort(function(a, b){ return SP.idx[b].ts - SP.idx[a].ts; });
+  var enVista = !$("v-soporte").classList.contains("hidden");
+  if (enVista && SP.convId && SP.idx[SP.convId] && sopNuevo(SP.idx[SP.convId])) sopVisto(SP.convId);
+  var nuevos = ids.filter(function(k){ return sopNuevo(SP.idx[k]); });
+  $("sopbadge").textContent = nuevos.length; $("sopbadge").classList.toggle("hidden", !nuevos.length);
+  if (nuevos.length && !enVista) {
+    var e = SP.idx[nuevos[0]];
+    if (e.ts > Number(avLs("sop_aviso") || 0)) {
+      avLs("sop_aviso", String(e.ts)); CH.pop = "*sop";
+      var pop = $("chpop"); pop.textContent = "🎧 " + (e.n || "Cliente") + ": " + e.t; pop.classList.remove("hidden");
+      clearTimeout(CH.timer); CH.timer = setTimeout(function(){ pop.classList.add("hidden"); }, 8000);
+      chatSonido();
+    }
+  }
+  var box = $("soplist"); box.innerHTML = "";
+  if (!ids.length) box.appendChild(mk("p", "msg", "Todavía no ha escrito ningún cliente."));
+  ids.forEach(function(k){
+    var e = SP.idx[k], d = mk("div", "item soprow"), tx = mk("div", "tx");
+    tx.appendChild(mk("b", "", "🙋 " + (e.n || "Cliente")));
+    tx.appendChild(mk("small", "", (e.de === "cli" ? "" : "Respondido: ") + e.t));
+    d.appendChild(tx);
+    if (sopNuevo(e)) d.appendChild(mk("span", "badge", "nuevo"));
+    d.onclick = function(){ sopVer(k); };
+    box.appendChild(d);
+  });
+}
+function sopVisto(cid){
+  var c = {}; c[cid] = { visto: SP.idx[cid].ts };
+  SP.idx[cid].visto = SP.idx[cid].ts;
+  sopDoc("sop_index").set({ c: c }, { merge: true }).catch(function(){});
+}
+function sopVer(cid){
+  $("soplist").classList.add("hidden"); $("sopconv").classList.remove("hidden");
+  $("sopname").textContent = (SP.idx[cid] && SP.idx[cid].n) || "Cliente";
+  sopSeguir(cid);
+  if (SP.idx[cid]) sopVisto(cid);
+  sopIndice();
+}
+function sopVolver(){ sopDejarConv(); $("sopconv").classList.add("hidden"); $("soplist").classList.remove("hidden"); sopIndice(); }
+function sopResponder(){
+  var t = $("sopin").value.trim(), cid = SP.convId;
+  if (!t || !cid) return;
+  $("sopin").value = "";
+  sopMsg(cid, chatSide(), t).catch(function(){ if (!$("sopin").value) $("sopin").value = t; toast("No se pudo enviar la respuesta"); });
+}
+function sopBorrar(){
+  var cid = SP.convId;
+  if (!isAdmin() || !cid || !confirm("¿Borrar este chat del cliente?")) return;
+  var c = {}; c[cid] = firebase.firestore.FieldValue.delete();
+  sopVolver();
+  sopDoc("sop_index").set({ c: c }, { merge: true }).catch(function(){});
+  sopChatDoc(cid).delete().catch(function(){});
+}
+$("sopin").addEventListener("keydown", function(e){ if (e.key === "Enter") { e.preventDefault(); sopResponder(); } });
+$("cwin_t").addEventListener("keydown", function(e){ if (e.key === "Enter") { e.preventDefault(); sopPreguntar(); } });
+$("cwin").addEventListener("click", function(e){ if (e.target === $("cwin")) sopCerrar(); });
+document.addEventListener("visibilitychange", sopSync);
+window.addEventListener("pagehide", function(){ if (SP.modo === "staff") sopPresencia(false); });
+setInterval(sopSync, 5000);
 
 arranque();
 </script>
