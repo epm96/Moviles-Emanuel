@@ -616,6 +616,7 @@ html[data-theme="light"] .cwbox{background:#fff}
 .netst::before,.peerst::before{width:24px;height:18px;border-radius:0;box-shadow:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19.4 10A7.5 7.5 0 0 0 5.4 8 6 6 0 0 0 6 20h13a5 5 0 0 0 .4-10z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19.4 10A7.5 7.5 0 0 0 5.4 8 6 6 0 0 0 6 20h13a5 5 0 0 0 .4-10z'/%3E%3C/svg%3E") center/contain no-repeat;filter:none}
 .netst{font-size:13px}
 </style>
+<style id="compat-css">small.compat{display:block;color:#94a3b8;font-size:12px;font-weight:600}</style>
 </head>
 <body>
 <button id="themeBtn" class="gray themeFab" type="button" aria-label="Cambiar entre modo claro y oscuro" title="Modo claro / oscuro" onclick="toggleTheme()"><span id="themeIco">☀️</span></button>
@@ -812,6 +813,7 @@ html[data-theme="light"] .cwbox{background:#fff}
 <input id="fmarca" placeholder="Marca" list="marcas">
 <datalist id="marcas"></datalist>
 <input id="fmodelo" placeholder="Modelo">
+<input id="fcompat" placeholder="🔁 También sirve para (ej. Pop 7, Pop 7 Pro)" maxlength="200" style="grid-column:1/-1">
 <input id="fcant" type="number" min="0" step="1" placeholder="Cantidad">
 <input id="fcosto" type="number" min="0" step="0.01" placeholder="Costo">
 <input id="fventa" type="number" min="0" step="0.01" placeholder="Precio de venta">
@@ -1212,6 +1214,13 @@ html[data-theme="light"] .cwbox{background:#fff}
 <input id="chin" maxlength="500" placeholder="Escribe un mensaje..." autocomplete="off" enterkeyhint="send">
 <button type="button" id="chbtn" onclick="chatSend()">Enviar ➤</button>
 </div>
+</div>
+<div class="card">
+<b>📩 Avisar por SMS o WhatsApp</b>
+<p class="msg" id="avtit"></p>
+<input id="avnum" type="tel" maxlength="15" placeholder="Número de teléfono (ej. 5XXXXXXX)">
+<div class="row" style="margin-top:10px"><a class="cta" id="avsms" style="text-align:center">📩 Mandar SMS</a><a class="cta wa" id="avwa" target="_blank" rel="noopener" style="text-align:center">💬 WhatsApp</a></div>
+<p class="msg">El número se guarda solo en este teléfono. El SMS lo cobra tu línea.</p>
 </div>
 <div class="card" id="chnotif"></div>
 </div>
@@ -1736,7 +1745,7 @@ function renderScreens(){
   var q = $("q").value.trim().toLowerCase();
   var fs = $("fstock").value, so = $("fsort").value;
   var list = db.screens.filter(function(s){
-    if (q && (s.marca + " " + s.modelo).toLowerCase().indexOf(q) === -1) return false;
+    if (q && textoPantalla(s).indexOf(q) === -1) return false;
     if (fs === "zero") return s.cant === 0;
     if (fs === "low") return s.cant <= LOW;
     return true;
@@ -1751,7 +1760,9 @@ function renderScreens(){
   list.forEach(function(s){
     var tr = document.createElement("tr");
     tr.appendChild(cell(s.marca));
-    tr.appendChild(cell(s.modelo));
+    var tm = cell(s.modelo);
+    if (compatList(s).length) tm.appendChild(mk("small", "compat", "🔁 También: " + compatList(s).join(", ")));
+    tr.appendChild(tm);
 
     var tq = document.createElement("td");
     var w = document.createElement("span"); w.className = "qty";
@@ -1801,7 +1812,7 @@ function adjust(id, d){
 }
 
 function clearForm(){
-  ["fid","fmarca","fmodelo","fcant","fcosto","fventa","foferta"].forEach(function(x){ $(x).value = ""; });
+  ["fid","fmarca","fmodelo","fcompat","fcant","fcosto","fventa","foferta"].forEach(function(x){ $(x).value = ""; });
   $("ft").textContent = "Agregar pantalla";
 }
 
@@ -1817,7 +1828,11 @@ function saveScreen(){
     return s.id !== id && s.marca.toLowerCase() === marca.toLowerCase() && s.modelo.toLowerCase() === modelo.toLowerCase();
   });
   if (dup && !confirm("Ya existe esa marca y modelo. ¿Guardar de todos modos?")) return;
-  var item = { id: id || String(Date.now()), marca: marca, modelo: modelo, cant: cant, costo: costo, venta: venta, oferta: Math.max(0, Number($("foferta").value) || 0) };
+  var ya = db.screens.filter(function(s){
+    return s.id !== id && s.marca.toLowerCase() === marca.toLowerCase() && compatList(s).some(function(c){ return c.toLowerCase() === modelo.toLowerCase(); });
+  })[0];
+  if (ya && !confirm("«" + modelo + "» ya está como compatible de " + screenName(ya) + ". Si la guardas aparte tendrá otro stock. ¿Guardar de todos modos?")) return;
+  var item = { id: id || String(Date.now()), marca: marca, modelo: modelo, compat: $("fcompat").value.trim(), cant: cant, costo: costo, venta: venta, oferta: Math.max(0, Number($("foferta").value) || 0) };
   var i = db.screens.findIndex(function(s){ return s.id === id; });
   if (id && i !== -1) db.screens[i] = item; else db.screens.push(item);
   saveDB(); clearForm(); renderScreens();
@@ -1827,7 +1842,7 @@ function editScreen(id){
   if (!isAdmin()) return;
   var s = db.screens.find(function(x){ return x.id === id; });
   if (!s) return;
-  $("fid").value = s.id; $("fmarca").value = s.marca; $("fmodelo").value = s.modelo;
+  $("fid").value = s.id; $("fmarca").value = s.marca; $("fmodelo").value = s.modelo; $("fcompat").value = s.compat || "";
   $("fcant").value = s.cant; $("fcosto").value = s.costo; $("fventa").value = s.venta; $("foferta").value = s.oferta > 0 ? s.oferta : "";
   $("ft").textContent = "Editar pantalla";
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -2152,7 +2167,7 @@ function renderClient(){
 }
 function renderCliScreens(box, q){
   if (!q) renderCliMsgs(box);
-  var list = db.screens.filter(function(s){ return (!q || (s.marca + " " + s.modelo).toLowerCase().indexOf(q) !== -1) && (!$("cok").checked || s.cant > 0); })
+  var list = db.screens.filter(function(s){ return (!q || textoPantalla(s).indexOf(q) !== -1) && (!$("cok").checked || s.cant > 0); })
     .sort(function(a, b){ return (a.marca + a.modelo).localeCompare(b.marca + b.modelo); });
   if (!list.length) { box.appendChild(mk("p", "msg", "No hay pantallas que mostrar.")); return; }
   var by = {};
@@ -2162,6 +2177,7 @@ function renderCliScreens(box, q){
     var g = mk("div", "mods");
     by[m].forEach(function(s){
       var d = mk("div", "mod"); var mi = mk("div", "mi"); mi.appendChild(mk("b", "", s.modelo));
+      if (compatList(s).length) mi.appendChild(mk("small", "compat", "🔁 También: " + compatList(s).join(", ")));
       mi.appendChild(precioEl(s, s.venta, "mp"));
       d.appendChild(mi);
       d.appendChild(mk("span", "pill " + (s.cant > 0 ? "on" : "off"), s.cant > 0 ? "Disponible" : "Agotado"));
@@ -2425,7 +2441,7 @@ function exportCatalogo(){
     if (hecho) return; hecho = true;
     var data = {
       i: ICONOS(),
-      s: db.screens.map(function(x){ return [x.marca, x.modelo, x.cant > 0 ? 1 : 0, Number(x.venta) || 0]; }),
+      s: db.screens.map(function(x){ return [x.marca, [x.modelo].concat(compatList(x)).join(" / "), x.cant > 0 ? 1 : 0, Number(x.venta) || 0]; }),
       a: db.accesorios.map(function(x){ return [x.tipo, x.nombre, x.disp ? 1 : 0, x.precio || 0, x.foto ? (FOTOS[x.foto] || "") : "", x.desc || ""]; }),
       t: db.cfg.tel || "",
       k: catList().map(function(c){ return [c.n, c.i || "🛍️"]; })
@@ -2727,6 +2743,9 @@ function renderAdminGan(f){
   });
 }
 function screenName(s){ return s.marca + " " + s.modelo; }
+/* Modelos que usan la misma pantalla: comparten un solo stock */
+function compatList(s){ return String(s.compat || "").split(/[,;\n\/]+/).map(function(x){ return x.trim(); }).filter(Boolean); }
+function textoPantalla(s){ return [s.marca + " " + s.modelo].concat(compatList(s).map(function(c){ return s.marca + " " + c; })).join(" · ").toLowerCase(); }
 
 function renderReport(){
   var sel = $("rtipo");
@@ -2738,7 +2757,7 @@ function renderReport(){
   var o0 = document.createElement("option"); o0.value = ""; o0.textContent = "— Elige la pantalla —"; ps.appendChild(o0);
   db.screens.slice().sort(function(a, b){ return screenName(a).localeCompare(screenName(b)); }).forEach(function(s){
     var o = document.createElement("option"); o.value = s.id;
-    o.textContent = screenName(s) + (s.cant === 0 ? " (sin stock)" : (isAdmin() ? " (" + s.cant + ")" : ""));
+    o.textContent = screenName(s) + (compatList(s).length ? " / " + compatList(s).join(" / ") : "") + (s.cant === 0 ? " (sin stock)" : (isAdmin() ? " (" + s.cant + ")" : ""));
     ps.appendChild(o);
   });
   ps.value = prev;
@@ -3957,6 +3976,7 @@ function chatRender(){
   chatEstado();
   chatLeer();
   chatNotifUI();
+  chatAvisoUI();
   chatFab();
 }
 function chatLeer(){
@@ -4361,6 +4381,24 @@ $("cwin").addEventListener("click", function(e){ if (e.target === $("cwin")) sop
 document.addEventListener("visibilitychange", sopSync);
 window.addEventListener("pagehide", function(){ if (SP.modo === "staff") sopPresencia(false); });
 setInterval(sopSync, 5000);
+
+/* ---------- AVISO MANUAL POR SMS / WHATSAPP ---------- */
+function avisoClave(){ return "avisoNum_" + (isAdmin() ? CH.peer : "admin"); }
+function chatAvisoUI(){
+  var i = $("avnum"), k = avisoClave();
+  $("avtit").textContent = "Número de " + chatName(CH.peer) + ":";
+  if (i.getAttribute("data-k") !== k) { i.setAttribute("data-k", k); i.value = avLs(k) || ""; }
+  chatAvisoLinks();
+}
+function chatAvisoLinks(){
+  var d = $("avnum").value.replace(/\D/g, "");
+  if (d.length === 8) d = "53" + d;
+  var txt = encodeURIComponent("Móviles Emanuel: tienes un mensaje en la app. Ábrela para leerlo.");
+  if (d.length >= 8) { $("avsms").href = "sms:+" + d + "?body=" + txt; $("avwa").href = "https://wa.me/" + d + "?text=" + txt; }
+  else { $("avsms").removeAttribute("href"); $("avwa").removeAttribute("href"); }
+}
+$("avnum").addEventListener("input", function(){ avLs(avisoClave(), $("avnum").value.trim()); chatAvisoLinks(); });
+["avsms","avwa"].forEach(function(id){ $(id).addEventListener("click", function(){ if (!$(id).getAttribute("href")) toast("Primero escribe el número"); }); });
 
 arranque();
 </script>
