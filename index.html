@@ -617,6 +617,48 @@ html[data-theme="light"] .cwbox{background:#fff}
 .netst{font-size:13px}
 </style>
 <style id="compat-css">small.compat{display:block;color:#94a3b8;font-size:12px;font-weight:600}</style>
+<style id="moderno-css">
+/* ===== Vista moderna y fluida (solo estilos) ===== */
+html{scroll-behavior:smooth}
+button,.cta,.nav,.tabb{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:active,.cta:active,.tabb:active{transform:scale(.96)!important}
+.card,.stat,.pc2,.mod,.box{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+@keyframes sube{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.mod,.pc2,.bub{animation:sube .3s ease both}
+body:has(#login:not(.hidden)) #cfab{display:none}
+@media(max-width:760px){
+ #topbar{font-size:12.5px}
+ body:not(.cli) main::before{height:76px!important}
+ body:not(.cli) main::after{top:34px!important;font-size:16px!important}
+ /* inventario de pantallas como tarjetas */
+ table:has(#tb),table:has(#tb) tbody{display:block;width:100%;min-width:0!important}
+ table:has(#tb) tr:has(th){display:none}
+ #tb tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;padding:14px;margin-bottom:10px;border-radius:18px;background:linear-gradient(160deg,#16213b,#0f172a);border:1px solid #ffffff14;animation:sube .3s ease both}
+ #tb td{display:block;border:0;padding:0;text-align:left;min-width:0}
+ #tb td:nth-child(1){grid-column:1/-1;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8fa2c4}
+ #tb td:nth-child(2){grid-column:1/-1;font-size:18px;font-weight:800;margin-top:-6px}
+ #tb td:nth-child(3){grid-column:1/-1}
+ #tb td:nth-child(n+4):nth-child(-n+6)::before{display:block;font-size:11px;color:#8fa2c4}
+ #tb td:nth-child(4)::before{content:"Costo"}
+ #tb td:nth-child(5)::before{content:"Venta"}
+ #tb td:nth-child(6)::before{content:"Ganancia"}
+ #tb td:nth-child(7){grid-column:1/-1;display:flex;gap:8px}
+ #tb td:nth-child(7) button{flex:1;margin:0}
+ #tb .qty button{min-width:44px;height:40px}
+ html[data-theme="light"] #tb tr{background:#fff;border-color:#e2e8f0}
+}
+@media(max-width:640px){
+ /* tienda más limpia */
+ .hphone{display:none!important}
+ .hpills{display:flex;flex-wrap:wrap;gap:6px}
+ .hpill{font-size:11.5px;padding:6px 10px}
+ .mod{border-radius:18px;padding:14px}
+ .tabs{position:static}
+ .themeFab{width:40px!important;height:40px;font-size:18px;opacity:.9}
+ #cfab{right:12px;bottom:14px;padding:10px 14px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}.chart polyline{stroke-dashoffset:0}}
+</style>
 </head>
 <body>
 <button id="themeBtn" class="gray themeFab" type="button" aria-label="Cambiar entre modo claro y oscuro" title="Modo claro / oscuro" onclick="toggleTheme()"><span id="themeIco">☀️</span></button>
@@ -1744,24 +1786,26 @@ function btn(label, cls, fn){
 function renderScreens(){
   var q = $("q").value.trim().toLowerCase();
   var fs = $("fstock").value, so = $("fsort").value;
-  var list = db.screens.filter(function(s){
-    if (q && textoPantalla(s).indexOf(q) === -1) return false;
+  var list = variantes().filter(function(v){
+    var s = v.s;
+    if (q && textoVar(v).indexOf(q) === -1) return false;
     if (fs === "zero") return s.cant === 0;
     if (fs === "low") return s.cant <= LOW;
     return true;
   });
   list.sort(function(a, b){
-    if (so === "cant") return a.cant - b.cant;
-    if (so === "venta") return a.venta - b.venta;
+    if (so === "cant") return a.s.cant - b.s.cant;
+    if (so === "venta") return a.s.venta - b.s.venta;
     return (a.marca + a.modelo).localeCompare(b.marca + b.modelo);
   });
 
   var tb = $("tb"); tb.innerHTML = "";
-  list.forEach(function(s){
+  list.forEach(function(v){
+    var s = v.s;
     var tr = document.createElement("tr");
-    tr.appendChild(cell(s.marca));
-    var tm = cell(s.modelo);
-    if (compatList(s).length) tm.appendChild(mk("small", "compat", "🔁 También: " + compatList(s).join(", ")));
+    tr.appendChild(cell(v.marca));
+    var tm = cell(v.modelo);
+    if (v.copia) tm.appendChild(mk("small", "compat", "🔁 Mismo stock que " + screenName(s)));
     tr.appendChild(tm);
 
     var tq = document.createElement("td");
@@ -1782,7 +1826,7 @@ function renderScreens(){
 
     var td = document.createElement("td"); td.className = "adminOnly";
     td.appendChild(btn("Editar", "", function(){ editScreen(s.id); }));
-    td.appendChild(btn("Borrar", "red", function(){ delScreen(s.id); }));
+    if (!v.copia) td.appendChild(btn("Borrar", "red", function(){ delScreen(s.id); }));
     tr.appendChild(td);
     tb.appendChild(tr);
   });
@@ -2115,7 +2159,7 @@ function mk(tag, cls, txt){
 
 var cliTab = "screens";
 function renderClient(){
-  var tabs = [{ k: "screens", n: "Pantallas", i: "📟", c: db.screens.length }];
+  var tabs = [{ k: "screens", n: "Pantallas", i: "📟", c: variantes().length }];
   catList().forEach(function(c){
     var n = db.accesorios.filter(function(a){ return a.tipo === c.n; }).length;
     if (n) tabs.push({ k: "c:" + c.n, n: c.n, i: c.i || "🛍️", c: n });
@@ -2129,7 +2173,7 @@ function renderClient(){
   wel.appendChild(mk("div", "hl", "Te damos la bienvenida a Móviles Emanuel"));
   wel.appendChild(mk("div", "hs", db.cfg.bienv || "Gracias por visitarnos. Aquí puedes ver al instante qué pantallas, accesorios y teléfonos tenemos disponibles. ¿Te interesa algo? Escríbenos o llámanos y te atendemos enseguida."));
   var pills = mk("div", "hpills");
-  var okS = db.screens.filter(function(s){ return s.cant > 0; }).length;
+  var okS = variantes().filter(function(v){ return v.s.cant > 0; }).length;
   var okA = db.accesorios.filter(function(a){ return a.disp; }).length;
   pills.appendChild(mk("span", "hpill", "📟 " + okS + " modelos de pantalla disponibles"));
   if (okA) pills.appendChild(mk("span", "hpill", "🛍️ " + okA + " artículos disponibles"));
@@ -2167,7 +2211,7 @@ function renderClient(){
 }
 function renderCliScreens(box, q){
   if (!q) renderCliMsgs(box);
-  var list = db.screens.filter(function(s){ return (!q || textoPantalla(s).indexOf(q) !== -1) && (!$("cok").checked || s.cant > 0); })
+  var list = variantes().filter(function(v){ return (!q || textoVar(v).indexOf(q) !== -1) && (!$("cok").checked || v.s.cant > 0); })
     .sort(function(a, b){ return (a.marca + a.modelo).localeCompare(b.marca + b.modelo); });
   if (!list.length) { box.appendChild(mk("p", "msg", "No hay pantallas que mostrar.")); return; }
   var by = {};
@@ -2175,13 +2219,13 @@ function renderCliScreens(box, q){
   Object.keys(by).sort(function(a, b){ return a.localeCompare(b); }).forEach(function(m){
     var sec = mk("div", "brand"); var h4 = mk("h4", "", m); h4.appendChild(mk("small", "", by[m].length + (by[m].length === 1 ? " modelo" : " modelos"))); sec.appendChild(h4);
     var g = mk("div", "mods");
-    by[m].forEach(function(s){
-      var d = mk("div", "mod"); var mi = mk("div", "mi"); mi.appendChild(mk("b", "", s.modelo));
-      if (compatList(s).length) mi.appendChild(mk("small", "compat", "🔁 También: " + compatList(s).join(", ")));
+    by[m].forEach(function(v){
+      var s = v.s;
+      var d = mk("div", "mod"); var mi = mk("div", "mi"); mi.appendChild(mk("b", "", v.modelo));
       mi.appendChild(precioEl(s, s.venta, "mp"));
       d.appendChild(mi);
       d.appendChild(mk("span", "pill " + (s.cant > 0 ? "on" : "off"), s.cant > 0 ? "Disponible" : "Agotado"));
-      d.appendChild(botonPedido(s.cant > 0, "Pantalla " + s.marca + " " + s.modelo, precioFinal(s, s.venta)));
+      d.appendChild(botonPedido(s.cant > 0, "Pantalla " + v.marca + " " + v.modelo, precioFinal(s, s.venta)));
       g.appendChild(d);
     });
     sec.appendChild(g); box.appendChild(sec);
@@ -2441,7 +2485,7 @@ function exportCatalogo(){
     if (hecho) return; hecho = true;
     var data = {
       i: ICONOS(),
-      s: db.screens.map(function(x){ return [x.marca, [x.modelo].concat(compatList(x)).join(" / "), x.cant > 0 ? 1 : 0, Number(x.venta) || 0]; }),
+      s: variantes().map(function(v){ return [v.marca, v.modelo, v.s.cant > 0 ? 1 : 0, Number(v.s.venta) || 0]; }),
       a: db.accesorios.map(function(x){ return [x.tipo, x.nombre, x.disp ? 1 : 0, x.precio || 0, x.foto ? (FOTOS[x.foto] || "") : "", x.desc || ""]; }),
       t: db.cfg.tel || "",
       k: catList().map(function(c){ return [c.n, c.i || "🛍️"]; })
@@ -2745,6 +2789,19 @@ function renderAdminGan(f){
 function screenName(s){ return s.marca + " " + s.modelo; }
 /* Modelos que usan la misma pantalla: comparten un solo stock */
 function compatList(s){ return String(s.compat || "").split(/[,;\n\/]+/).map(function(x){ return x.trim(); }).filter(Boolean); }
+function variantes(){
+  var marcas = db.screens.map(function(s){ return s.marca; }).concat(["Samsung","Tecno","Infinix","Itel","Xiaomi","Redmi","Motorola","Huawei","Honor","Oppo","Vivo","Realme","Nokia","iPhone","ZTE","Alcatel","LG"]);
+  var l = [];
+  db.screens.forEach(function(s){
+    l.push({ s: s, marca: s.marca, modelo: s.modelo, copia: false });
+    compatList(s).forEach(function(c){
+      var m = marcas.filter(function(x){ return x && c.toLowerCase().indexOf(x.toLowerCase() + " ") === 0; })[0];
+      l.push({ s: s, marca: m || s.marca, modelo: m ? c.slice(m.length + 1).trim() : c, copia: true });
+    });
+  });
+  return l;
+}
+function textoVar(v){ return (v.marca + " " + v.modelo).toLowerCase(); }
 function textoPantalla(s){ return [s.marca + " " + s.modelo].concat(compatList(s).map(function(c){ return s.marca + " " + c; })).join(" · ").toLowerCase(); }
 
 function renderReport(){
@@ -2752,15 +2809,17 @@ function renderReport(){
   if (!sel.options.length) {
     TIPOS.forEach(function(t){ var o = document.createElement("option"); o.value = t; o.textContent = t; sel.appendChild(o); });
   }
-  var ps = $("rpant"), prev = ps.value;
+  var ps = $("rpant"), prev = ps.value, prevNom = ps.selectedOptions[0] ? ps.selectedOptions[0].dataset.nombre : "";
   ps.innerHTML = "";
   var o0 = document.createElement("option"); o0.value = ""; o0.textContent = "— Elige la pantalla —"; ps.appendChild(o0);
-  db.screens.slice().sort(function(a, b){ return screenName(a).localeCompare(screenName(b)); }).forEach(function(s){
-    var o = document.createElement("option"); o.value = s.id;
-    o.textContent = screenName(s) + (compatList(s).length ? " / " + compatList(s).join(" / ") : "") + (s.cant === 0 ? " (sin stock)" : (isAdmin() ? " (" + s.cant + ")" : ""));
+  variantes().sort(function(a, b){ return screenName(a).localeCompare(screenName(b)); }).forEach(function(v){
+    var s = v.s;
+    var o = document.createElement("option"); o.value = s.id; o.dataset.nombre = screenName(v);
+    o.textContent = screenName(v) + (s.cant === 0 ? " (sin stock)" : (isAdmin() ? " (" + s.cant + ")" : ""));
     ps.appendChild(o);
   });
   ps.value = prev;
+  Array.prototype.forEach.call(ps.options, function(o){ if (prev && o.value === prev && o.dataset.nombre === prevNom) o.selected = true; });
   reportType();
   var box = $("rtoday"); box.innerHTML = "";
   var mine = db.reports.filter(function(r){ return r.fecha === today() && me && r.user === me.user; });
@@ -2823,7 +2882,7 @@ function saveReport(){
   if (tipo === "Cambio de pantalla") {
     var s = findScreen($("rpant").value);
     if (!s) return alert("Elige la pantalla.");
-    r.screenId = s.id; r.detalle = screenName(s) + (det ? " · " + det : ""); r.costo = s.costo;
+    r.screenId = s.id; r.detalle = ($("rpant").selectedOptions[0].dataset.nombre || screenName(s)) + (det ? " · " + det : ""); r.costo = s.costo;
     if (!isAdmin() || $("rdesc").checked) {
       if (s.cant <= 0 && !confirm("Esa pantalla está sin stock. ¿Registrar de todos modos?")) return;
       if (s.cant > 0) { s.cant -= 1; r.descontado = true; }
